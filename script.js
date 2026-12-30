@@ -117,3 +117,13 @@ document.addEventListener('pointerdown',event=>{
   document.body.appendChild(burst);
   window.setTimeout(()=>burst.remove(),650);
 });
+
+/* One-shot full-screen festival entrance; skip remains available. */
+const festivalIntro=document.getElementById('festivalIntro');
+const introSkip=document.getElementById('introSkip');
+if(festivalIntro){
+  const closeFestivalIntro=()=>festivalIntro.classList.add('is-leaving');
+  introSkip?.addEventListener('click',closeFestivalIntro);
+  window.setTimeout(closeFestivalIntro,4300);
+  window.addEventListener('keydown',event=>{if(event.key==='Escape')closeFestivalIntro();},{once:true});
+}

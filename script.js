@@ -98,3 +98,22 @@ if (floatLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     floatLayer.appendChild(mote);
   }
 }
+
+/* Neon India: scroll progress + tiny pointer sparkle bursts */
+const progressBar = document.getElementById('scrollProgress');
+function updateScrollProgress(){
+  if(!progressBar)return;
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  progressBar.style.width=(max>0?(window.scrollY/max)*100:0)+'%';
+}
+window.addEventListener('scroll',updateScrollProgress,{passive:true});
+updateScrollProgress();
+document.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const burst=document.createElement('span');
+  burst.className='click-spark';
+  burst.textContent='✦';
+  burst.style.left=event.clientX+'px';burst.style.top=event.clientY+'px';
+  document.body.appendChild(burst);
+  window.setTimeout(()=>burst.remove(),650);
+});

@@ -42,3 +42,59 @@ soundToggle.addEventListener('click', async () => {
 document.querySelectorAll('.btn, .event-card, .help-links a').forEach(el => {
   el.addEventListener('click', () => playChime());
 });
+/* Scroll reveals, gentle tilt and celebratory cursor spark */
+const revealTargets = document.querySelectorAll('.section-kicker, .about-grid, .values, .event-card, .register-content, .schedule-placeholder, .gallery-tile, .help-links a, .team-row');
+revealTargets.forEach((el, index) => {
+  el.classList.add('reveal');
+  el.style.transitionDelay = (index % 4) * 75 + 'ms';
+});
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, {threshold: 0.12});
+revealTargets.forEach(el => revealObserver.observe(el));
+
+const sparkCursor = document.querySelector('.cursor-spark');
+let cursorFrame = 0;
+window.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' || !sparkCursor) return;
+  cancelAnimationFrame(cursorFrame);
+  cursorFrame = requestAnimationFrame(() => {
+    sparkCursor.style.left = event.clientX + 'px';
+    sparkCursor.style.top = event.clientY + 'px';
+    sparkCursor.style.opacity = '0.9';
+  });
+});
+document.addEventListener('pointerout', event => {
+  if (!event.relatedTarget && sparkCursor) sparkCursor.style.opacity = '0';
+});
+
+document.querySelectorAll('.event-card, .gallery-tile, .hero-sticker').forEach(card => {
+  card.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = 'perspective(700px) rotateX(' + (-y * 7) + 'deg) rotateY(' + (x * 7) + 'deg) translateY(-4px)';
+  });
+  card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+});
+
+const floatLayer = document.querySelector('.festive-floaters');
+if (floatLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const symbols = ['✦','✧','✺','✿','❋'];
+  for (let i = 0; i < 18; i++) {
+    const mote = document.createElement('span');
+    mote.className = 'float generated-spark';
+    mote.textContent = symbols[i % symbols.length];
+    mote.style.left = (3 + (i * 37) % 94) + '%';
+    mote.style.top = (8 + (i * 23) % 84) + '%';
+    mote.style.animationDelay = (-i * 0.7) + 's';
+    mote.style.animationDuration = (7 + (i % 5)) + 's';
+    floatLayer.appendChild(mote);
+  }
+}

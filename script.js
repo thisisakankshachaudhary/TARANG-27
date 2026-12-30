@@ -124,6 +124,6 @@ const introSkip=document.getElementById('introSkip');
 if(festivalIntro){
   const closeFestivalIntro=()=>festivalIntro.classList.add('is-leaving');
   introSkip?.addEventListener('click',closeFestivalIntro);
-  window.setTimeout(closeFestivalIntro,4300);
+  // Keep the entrance visible until the visitor explicitly enters the site.
   window.addEventListener('keydown',event=>{if(event.key==='Escape')closeFestivalIntro();},{once:true});
 }
